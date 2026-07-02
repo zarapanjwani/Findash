@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - FinDash Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-white mb-8">
+        <i class="fas fa-chart-pie"></i> Financial Analytics
+    </h1>
+    
+    <!-- Charts Row 1 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Expense Chart -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-chart-pie text-red-600"></i> Expense Breakdown
+            </h2>
+            <canvas id="expenseChart"></canvas>
+            <div id="expenseData" class="mt-4"></div>
+        </div>
+        
+        <!-- Income Chart -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-chart-pie text-green-600"></i> Income Breakdown
+            </h2>
+            <canvas id="incomeChart"></canvas>
+            <div id="incomeData" class="mt-4"></div>
+        </div>
+    </div>
+    
+    <!-- Trend Chart -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-chart-line text-blue-600"></i> Monthly Trend (Last 6 Months)
+        </h2>
+        <canvas id="trendChart"></canvas>
+    </div>
+    
+    <!-- Financial Health Score -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-heartbeat text-purple-600"></i> Financial Health Score
+        </h2>
+        <div id="healthScore">
+            <p class="text-gray-500 text-center py-8">Calculating...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let expenseChart, incomeChart, trendChart;
+    
+    async function loadExpenseChart() {
+        const result = await apiCall('/api/analytics/expense-chart', 'GET');
+        
+        if (result.success && result.data.length > 0) {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            
+            if (expenseChart) expenseChart.destroy();
+            
+            expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: result.data.map(item => item.category),
+                    datasets: [{
+                        data: result.data.map(item => item.amount),
+                        backgroundColor: result.data.map(item => item.color),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Display data list
+            let html = '<div class="space-y-2">';
+            result.data.forEach(item => {
+                const percentage = ((item.amount / result.total) * 100).toFixed(1);
+                html += `
+                    <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                        <span class="font-semibold">${item.category}</span>
+                        <span class="text-gray-600">₹${item.amount.toLocaleString()} (${percentage}%)</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            document.getElementById('expenseData').innerHTML = html;
+        } else {
+            document.getElementById('expenseChart').parentElement.innerHTML = '<p class="text-gray-500 text-center py-8">No expense data available</p>';
+        }
+    }
+    
+    async function loadIncomeChart() {
+        const result = await apiCall('/api/analytics/income-chart', 'GET');
+        
+        if (result.success && result.data.length > 0) {
+            const ctx = document.getElementById('incomeChart').getContext('2d');
+            
+            if (incomeChart) incomeChart.destroy();
+            
+            incomeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: result.data.map(item => item.category),
+                    datasets: [{
+                        data: result.data.map(item => item.amount),
+                        backgroundColor: result.data.map(item => item.color),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Display data list
+            let html = '<div class="space-y-2">';
+            result.data.forEach(item => {
+                const percentage = ((item.amount / result.total) * 100).toFixed(1);
+                html += `
+                    <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                        <span class="font-semibold">${item.category}</span>
+                        <span class="text-gray-600">₹${item.amount.toLocaleString()} (${percentage}%)</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            document.getElementById('incomeData').innerHTML = html;
+        } else {
+            document.getElementById('incomeChart').parentElement.innerHTML = '<p class="text-gray-500 text-center py-8">No income data available</p>';
+        }
+    }
+    
+    async function loadTrendChart() {
+        const result = await apiCall('/api/analytics/monthly-trend', 'GET');
+        
+        if (result.success && result.data.length > 0) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (trendChart) trendChart.destroy();
+            
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: result.data.map(item => item.month),
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: result.data.map(item => item.income),
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Expense',
+                            data: result.data.map(item => item.expense),
+                            borderColor: '#EF4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    }
+    
+    loadExpenseChart();
+    loadIncomeChart();
+    loadTrendChart();
+</script>
+{% endblock %}

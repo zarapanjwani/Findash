@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinDash - Your Personal Finance Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Gradient Background */
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .animate-slideInLeft {
+            animation: slideInLeft 0.8s ease-out forwards;
+        }
+
+        .animate-slideInRight {
+            animation: slideInRight 0.8s ease-out forwards;
+        }
+
+        .animate-bounce {
+            animation: bounce 2s infinite;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover:after {
+            width: 100%;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            border: 2px solid #667eea;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Card Hover Effect */
+        .feature-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        /* Institution Logo Scroll */
+        .logo-scroll {
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .logo-track {
+            display: flex;
+            animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .logo-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* Video Container */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-container iframe,
+        .video-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        /* Quote Section */
+        .quote-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-left: 5px solid #667eea;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-3xl text-purple-600 mr-3"></i>
+                    <span
+                        class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">
+                        FinDash
+                    </span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="nav-link text-gray-700 hover:text-purple-600 font-semibold">Features</a>
+                    <a href="#how-it-works" class="nav-link text-gray-700 hover:text-purple-600 font-semibold">How It
+                        Works</a>
+                    <a href="#institutions"
+                        class="nav-link text-gray-700 hover:text-purple-600 font-semibold">Institutions</a>
+                    <a href="#testimonials"
+                        class="nav-link text-gray-700 hover:text-purple-600 font-semibold">Testimonials</a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="/login" class="btn-secondary px-6 py-2 rounded-lg font-bold">
+                        Login
+                    </a>
+                    <a href="/register" class="btn-primary text-white px-6 py-2 rounded-lg font-bold">
+                        Get Started Free
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#features" class="block text-gray-700 hover:text-purple-600 font-semibold py-2">Features</a>
+                <a href="#how-it-works" class="block text-gray-700 hover:text-purple-600 font-semibold py-2">How It
+                    Works</a>
+                <a href="#institutions"
+                    class="block text-gray-700 hover:text-purple-600 font-semibold py-2">Institutions</a>
+                <a href="#testimonials"
+                    class="block text-gray-700 hover:text-purple-600 font-semibold py-2">Testimonials</a>
+                <div class="border-t pt-3 space-y-2">
+                    <a href="/login" class="block text-center btn-secondary px-6 py-2 rounded-lg font-bold">Login</a>
+                    <a href="/register"
+                        class="block text-center btn-primary text-white px-6 py-2 rounded-lg font-bold">Get Started
+                        Free</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-gradient pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="text-white animate-slideInLeft">
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                        Master Your Finances with <span class="text-yellow-300">Personalised </span> Insights
+                    </h1>
+                    <p class="text-xl md:text-2xl mb-8 text-purple-100">
+                        Track expenses, set budgets, achieve financial goals, and get personalized insights - all in one
+                        beautiful dashboard.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/register"
+                            class="bg-white text-purple-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-gray-100 transition text-center">
+                            <i class="fas fa-rocket mr-2"></i>Start Free Today
+                        </a>
+                        <a href="#how-it-works"
+                            class="border-2 border-white text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-white hover:text-purple-600 transition text-center">
+                            <i class="fas fa-play-circle mr-2"></i>Watch Demo
+                        </a>
+                    </div>
+                    <div class="mt-8 flex items-center space-x-4 text-purple-100">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-300 mr-2"></i>
+                            <span>No credit card required</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-300 mr-2"></i>
+                            <span>Free forever</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Content - Video/Image -->
+                <div class="animate-slideInRight">
+                    <!-- 📹 VIDEO PLACEHOLDER: Replace with your demo video -->
+                    <div class="video-container">
+                        <video src="{{ url_for('static', filename='Demo.mp4') }}" class="rounded-2xl" autoplay muted
+                            loop>
+                    </div>
+                    <p class="text-white text-center mt-4 text-sm">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        📹 <strong>Video Location:</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Big Quote Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="quote-section p-12 rounded-2xl reveal">
+                <div class="flex items-start mb-6">
+                    <i class="fas fa-quote-left text-6xl text-purple-600 opacity-30 mr-6"></i>
+                </div>
+                <blockquote class="text-3xl md:text-4xl font-bold text-gray-800 mb-8 leading-relaxed">
+                    "Financial freedom isn't about having money - it's about having control over your money."
+                </blockquote>
+                <div class="flex items-center">
+                    <!-- 🖼️ IMAGE PLACEHOLDER: Author photo -->
+                    <img src="{{ url_for('static', filename='2.jpg') }}" alt="Image"
+                        class="w-16 h-16 rounded-full mr-4">
+                    <div>
+                        <p class="text-xl font-bold text-gray-800">Dr. Sarah Johnson</p>
+                        <p class="text-gray-600">Financial Wellness Expert</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-4">
+                    🖼️ <strong>Image Location:</strong> /static/images/author-photo.png
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Everything You Need to Master Your Finances
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Powerful features designed to help you achieve financial freedom
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-line text-3xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Smart Analytics</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Personalised insights analyze your spending patterns and provide personalized recommendations to
+                        optimize your finances.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-wallet text-3xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Budget Tracking</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Set monthly budgets by category and get real-time alerts when you're approaching your limits.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-bullseye text-3xl text-blue-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Goal Setting</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Create financial goals, track progress, and get predictions on when you'll achieve them based on
+                        your current savings rate.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-red-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-exchange-alt text-3xl text-red-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Transaction Management</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Easily add, categorize, and manage all your income and expenses.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-lightbulb text-3xl text-yellow-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Insights</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Get personalized financial insights.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card bg-white p-8 rounded-2xl reveal">
+                    <div class="w-16 h-16 bg-indigo-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-3xl text-indigo-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Secure & Private</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Your financial data is encrypted and stored securely. We never share your information with third
+                        parties.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    How FinDash Works
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Get started in just 3 simple steps
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Step 1 -->
+                <div class="text-center reveal">
+                    <div
+                        class="w-24 h-24 bg-purple-600 text-white rounded-full flex items-center justify-center text-4xl font-bold mx-auto mb-6">
+                        1
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Create Your Account</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Sign up for free in seconds. No credit card required, no hidden fees.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="text-center reveal">
+                    <div
+                        class="w-24 h-24 bg-purple-600 text-white rounded-full flex items-center justify-center text-4xl font-bold mx-auto mb-6">
+                        2
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Add Your Transactions</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Start tracking your income and expenses. Set budgets and financial goals.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="text-center reveal">
+                    <div
+                        class="w-24 h-24 bg-purple-600 text-white rounded-full flex items-center justify-center text-4xl font-bold mx-auto mb-6">
+                        3
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Get Smart Insights</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Receive insights and recommendations to optimize your finances.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Video Demo -->
+            <div class="mt-16 reveal">
+                <div class="max-w-4xl mx-auto">
+                    <!-- 📹 VIDEO PLACEHOLDER: How it works demo -->
+                    <div class="video-container">
+                        <video src="{{ url_for('static', filename='Demo.mp4') }}" class="rounded-2xl" autoplay muted
+                            loop>
+                            <!-- OR use video: -->
+                            <!-- <iframe src="YOUR_VIDEO_URL" frameborder="0" allowfullscreen></iframe> -->
+                    </div>
+                    <p class="text-gray-600 text-center mt-4">
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Institutions Section -->
+    <section id="institutions" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Supports Over 10,000+ Financial Institutions Globally
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Trusted by users managing finances across leading banks and financial services
+                </p>
+            </div>
+
+            <!-- Scrolling Logos -->
+            <div class="logo-scroll mb-12">
+                <div class="logo-track">
+                    <!-- First Set of Logos -->
+                    <div class="flex items-center space-x-12 px-6">
+                        <!-- 🖼️ COMPANY LOGOS: Replace with your images -->
+                        <img src="{{ url_for('static', filename='com1.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com2.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com3.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com4.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com5.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com6.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com7.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com8.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                    </div>
+                    <!-- Duplicate Set for Seamless Loop -->
+                    <div class="flex items-center space-x-12 px-6">
+                        <img src="{{ url_for('static', filename='com1.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com2.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com3.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com4.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com5.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com6.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com7.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                        <img src="{{ url_for('static', filename='com8.png') }}" alt="Company 1"
+                            class="h-16 grayscale hover:grayscale-0 transition">
+
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-gray-500 text-sm">
+                🖼️ <strong>Image Locations:</strong> /static/images/company1.png to company8.png<br>
+                <span class="text-xs">(Use fake/dummy company names like: TechBank, FinCorp, MoneyFlow, CashHub,
+                    PayMaster, WealthVault, SmartPay, CoinBase)</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    What Our Users Say
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Join thousands of satisfied users managing their finances better
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        "FinDash Pro completely transformed how I manage my money. The AI insights helped me save 30%
+                        more every month!"
+                    </p>
+                    <div class="flex items-center">
+                        <!-- 🖼️ USER PHOTO -->
+                        <img src="{{ url_for('static', filename='1.png') }}" alt="Image"
+                            class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-bold text-gray-800">Rajesh Kumar</p>
+                            <p class="text-sm text-gray-500">Software Engineer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        "The budget tracking feature is amazing! I finally know where my money goes each month. Highly
+                        recommended!"
+                    </p>
+                    <div class="flex items-center">
+                        <!-- 🖼️ USER PHOTO -->
+                        <img src="{{ url_for('static', filename='5.png') }}" alt="Image"
+                            class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-bold text-gray-800">Priya Sharma</p>
+                            <p class="text-sm text-gray-500">Marketing Manager</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        "I love the goal tracking feature! It keeps me motivated to achieve my financial dreams. Best
+                        finance app ever!"
+                    </p>
+                    <div class="flex items-center">
+                        <!-- 🖼️ USER PHOTO -->
+                        <img src="{{ url_for('static', filename='2.jpg') }}" alt="Image"
+                            class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-bold text-gray-800">Amit Patel</p>
+                            <p class="text-sm text-gray-500">Business Owner</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-gray-500 text-sm mt-8">
+                🖼️ <strong>Image Locations:</strong> 1.png, user2.png, user3.png
+            </p>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="hero-gradient py-20">
+        <div class="max-w-4xl mx-auto text-center px-4">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6 reveal">
+                Ready to Take Control of Your Finances?
+            </h2>
+            <p class="text-xl text-purple-100 mb-8 reveal">
+                Join thousands of users who are already achieving their financial goals with FinDash Pro
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center reveal">
+                <a href="/register"
+                    class="bg-white text-purple-600 px-10 py-4 rounded-lg font-bold text-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-rocket mr-2"></i>Get Started Free
+                </a>
+                <a href="/login"
+                    class="border-2 border-white text-white px-10 py-4 rounded-lg font-bold text-lg hover:bg-white hover:text-purple-600 transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </a>
+            </div>
+            <p class="text-purple-100 mt-6">
+                <i class="fas fa-check-circle text-green-300 mr-2"></i>
+                No credit card required • Free forever • Setup in 2 minutes
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-chart-line text-3xl text-purple-400 mr-3"></i>
+                        <span class="text-2xl font-bold">FinDash Pro</span>
+                    </div>
+                    <p class="text-gray-400">
+                        Your personal finance manager for achieving financial freedom.
+                    </p>
+                </div>
+
+                <!-- Product Links -->
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#how-it-works" class="hover:text-white transition">How It Works</a></li>
+                        <li><a href="/register" class="hover:text-white transition">Pricing</a></li>
+                        <li><a href="/login" class="hover:text-white transition">Login</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company Links -->
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <!-- Social Links -->
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-600 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-600 transition">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-600 transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-600 transition">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 FinDash Pro. All rights reserved. Made with ❤️ for Financial Freedom</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll Reveal Animation
+        const reveals = document.querySelectorAll('.reveal');
+
+        const revealOnScroll = () => {
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial check
+
+        // Smooth Scroll for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

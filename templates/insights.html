@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Insights - FinDash Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-white mb-8">
+        <i class="fas fa-lightbulb"></i> Financial Insights
+    </h1>
+    
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-4">
+        <div class="flex items-center justify-between">
+            <p class="text-gray-600">
+                <i class="fas fa-info-circle text-purple-600"></i> 
+                AI-powered insights based on your financial data using mathematical analysis
+            </p>
+            <button onclick="refreshInsights()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                <i class="fas fa-sync-alt mr-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+    
+    <div id="insightsList">
+        <p class="text-white text-center py-8">Loading insights...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadInsights() {
+        const result = await apiCall('/api/insights', 'GET');
+        
+        if (result.success) {
+            displayInsights(result.insights);
+        }
+    }
+    
+    function displayInsights(insights) {
+        const container = document.getElementById('insightsList');
+        
+        if (insights.length === 0) {
+            container.innerHTML = `
+                <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+                    <i class="fas fa-chart-line text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-600 text-lg">Not enough data to generate insights yet.</p>
+                    <p class="text-gray-500 mt-2">Start adding transactions to get personalized insights!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
+        
+        insights.forEach(insight => {
+            const colorClasses = {
+                'red': 'border-red-500 bg-red-50',
+                'orange': 'border-orange-500 bg-orange-50',
+                'yellow': 'border-yellow-500 bg-yellow-50',
+                'green': 'border-green-500 bg-green-50',
+                'blue': 'border-blue-500 bg-blue-50',
+                'purple': 'border-purple-500 bg-purple-50',
+                'gray': 'border-gray-500 bg-gray-50'
+            };
+            
+            const cardClass = colorClasses[insight.color] || 'border-gray-500 bg-gray-50';
+            
+            html += `
+                <div class="card-animate border-l-4 ${cardClass} rounded-xl shadow-lg p-6 transform hover:scale-105 transition-all">
+                    <div class="flex items-center mb-4">
+                        <span class="text-4xl mr-4">${insight.icon}</span>
+                        <h3 class="text-xl font-bold text-gray-800">${insight.title}</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">${insight.message}</p>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        container.innerHTML = html;
+        
+        // Trigger animations
+        setTimeout(() => {
+            document.querySelectorAll('.card-animate').forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'all 0.5s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                }, index * 100);
+            });
+        }, 100);
+    }
+    
+    async function refreshInsights() {
+        document.getElementById('insightsList').innerHTML = '<p class="text-white text-center py-8">Refreshing insights...</p>';
+        await loadInsights();
+    }
+    
+    loadInsights();
+</script>
+{% endblock %}
