@@ -1,12 +1,14 @@
+import os
 import mysql.connector
 from mysql.connector import Error
 
-# Database Configuration for XAMPP
+# Database Configuration (supports local XAMPP and cloud DB environment variables)
 DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '',  # Default XAMPP password is empty
-    'database': 'findash_db'
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'user': os.getenv('DB_USER', 'root'),
+    'password': os.getenv('DB_PASSWORD', ''),
+    'database': os.getenv('DB_NAME', 'findash_db'),
+    'port': int(os.getenv('DB_PORT', 3306))
 }
 
 def get_db_connection():
